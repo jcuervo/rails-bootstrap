@@ -19,8 +19,10 @@
 
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SHARED="$(cd "$HERE/../../../shared/lib" && pwd)"
+# pwd -P resolves through symlinks (see bootstrap_rails.sh) so a symlinked
+# install still finds the repo's canonical shared/lib.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+SHARED="$(cd "$HERE/../../../shared/lib" && pwd -P)"
 
 # shellcheck source=../../../shared/lib/log.sh
 source "$SHARED/log.sh"

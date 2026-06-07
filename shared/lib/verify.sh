@@ -24,7 +24,7 @@
 __RB_VERIFY_SH=1
 
 # Pull in info/ok/warn/die from the same shared dir, regardless of CWD.
-__rb_verify_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+__rb_verify_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck source=./log.sh
 source "$__rb_verify_dir/log.sh"
 

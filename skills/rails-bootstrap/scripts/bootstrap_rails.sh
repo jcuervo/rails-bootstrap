@@ -27,9 +27,11 @@
 
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# pwd -P resolves through symlinks, so installing a skill by symlinking its
+# directory into ~/.claude/skills still finds the repo's canonical shared/lib.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 LIB="$HERE/lib"
-SHARED="$(cd "$HERE/../../../shared/lib" && pwd)"
+SHARED="$(cd "$HERE/../../../shared/lib" && pwd -P)"
 
 # shellcheck source=../../../shared/lib/log.sh
 source "$SHARED/log.sh"
