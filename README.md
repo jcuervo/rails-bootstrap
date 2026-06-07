@@ -119,3 +119,7 @@ skills/rails-verify/scripts/verify_app.sh --help
 Two rules carry the design: **versions live only in `versions.sh`**, and
 **verification logic lives only in `shared/lib/verify.sh`** — both skills use it, so
 "verified" means the same thing everywhere. See `CLAUDE.md` for the full conventions.
+
+## License
+
+[MIT](LICENSE) © Richard Gonzales
