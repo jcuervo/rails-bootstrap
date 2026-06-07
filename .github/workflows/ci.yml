@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint-scripts:
+    name: Lint shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Syntax check (bash -n)
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(
+            shared/lib/*.sh
+            skills/*/scripts/*.sh
+            skills/rails-bootstrap/scripts/lib/*.sh
+          )
+          for f in "${files[@]}"; do
+            bash -n "$f" && echo "ok: $f"
+          done
+
+      - name: shellcheck
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          shellcheck -x \
+            shared/lib/*.sh \
+            skills/*/scripts/*.sh \
+            skills/rails-bootstrap/scripts/lib/*.sh
+
+      - name: Help renders (proves shared-lib sourcing resolves)
+        run: |
+          set -euo pipefail
+          skills/rails-bootstrap/scripts/bootstrap_rails.sh --help
+          skills/rails-verify/scripts/verify_app.sh --help
+
+      - name: Version source of truth is readable
+        run: |
+          set -euo pipefail
+          source skills/rails-bootstrap/scripts/lib/versions.sh
+          versions::print
+
+      - name: Argument validation rejects bad input
+        run: |
+          set -euo pipefail
+          if skills/rails-bootstrap/scripts/bootstrap_rails.sh --name 'Bad Name' 2>/dev/null; then
+            echo "expected non-zero exit for invalid app name" >&2
+            exit 1
+          fi
+          echo "ok: invalid app name rejected"
